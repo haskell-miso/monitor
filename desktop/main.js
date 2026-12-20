@@ -100,17 +100,17 @@ lynxBridge.handle('kill', (_event, args) => {
 });
 
 // card -> node, fire-and-forget: Haskell `sendNode name params`.
-function onCardMessage(name, params) {
-  if (name === 'set-paused') {
-    paused = params === true;
-    schedule();
-    buildTrayMenu();
-  } else if (name === 'set-interval') {
-    const ms = Number(params);
-    if (ms >= 250 && ms <= 60000) intervalMs = ms;
-    schedule();
-  }
-}
+lynxBridge.on('set-paused', (params) => {
+  paused = params === true;
+  schedule();
+  buildTrayMenu();
+});
+
+lynxBridge.on('set-interval', (params) => {
+  const ms = Number(params);
+  if (ms >= 250 && ms <= 60000) intervalMs = ms;
+  schedule();
+});
 
 // ------------------------------------------------------------- menus and tray
 
@@ -209,7 +209,6 @@ function createWindow() {
     ...(isMac ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 20, y: 19 } } : {}),
   });
 
-  win.on('-lynx-message', onCardMessage);
   win.on('resize', () => emit('resize', windowSize()));
   win.on('closed', () => { clearInterval(timer); win = null; });
 

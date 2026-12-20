@@ -43,7 +43,7 @@ The two halves talk over `Miso.Native.Lynxtron`:
 | node → card | `nodeEventSub "stats"` | `win.sendGlobalEvent('stats', sample)` | a reading, every tick |
 | node → card | `nodeEventSub "command"` | `win.sendGlobalEvent('command', name)` | menu and tray items |
 | card → node, reply | `invokeNode "kill" …` | `lynxBridge.handle('kill', …)` | ending a process |
-| card → node | `sendNode "set-interval" ms` | `win.on('-lynx-message', …)` | changing the sampling rate |
+| card → node | `sendNode "set-interval" ms` | `lynxBridge.on('set-interval', …)` | changing the sampling rate |
 
 The card is the single owner of state. A menu item does not pause anything by
 itself: it sends `toggle-pause` to the card, whose `update` flips the model and
@@ -75,7 +75,7 @@ for the host.
 ```sh
 nix build                 # GHC's JS backend + rspeedy -> result/main.lynx.bundle
 cd desktop
-npm install               # fetches the Lynxtron runtime (macOS and Windows)
+npm install               # fetches the Lynxtron runtime
 npm start                 # or: npm run demo
 ```
 
@@ -88,10 +88,9 @@ not link natively; reaching that step means the code compiled.
 
 ### Linux
 
-Lynxtron cannot open a window on Linux yet, and its npm package ships no
-Linux runtime, so `npm start` is for macOS and Windows. On Linux Pulse runs
-headless in a container and is **mirrored into your browser**, live and
-clickable:
+Lynxtron cannot open a window on Linux yet, so `npm start` is for macOS and
+Windows. On Linux Pulse runs headless in a container and is **mirrored into
+your browser**, live and clickable:
 
 ```sh
 # an unpacked lynxtron-v0.0.34-linux-x64-devtool.zip from the Lynxtron releases page
