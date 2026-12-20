@@ -1,0 +1,15 @@
+packages:
+  .
+
+allow-newer:
+  all:base,
+  all:ghc-experimental
+
+package miso
+  flags: +template-haskell +native
+
+-- The Lynxtron bridge, until dmjio/miso#1604 lands (same commit as flake.lock)
+source-repository-package
+  type: git
+  location: https://github.com/dmjio/miso
+  tag: ea215b5e5dbab25e2f19961d5bc1f2421cbce22c

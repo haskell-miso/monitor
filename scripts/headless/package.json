@@ -1,0 +1,7 @@
+{
+  "name": "pulse-headless",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Runs Pulse without a display and saves a screenshot",
+  "main": "main.js"
+}

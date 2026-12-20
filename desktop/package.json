@@ -1,0 +1,17 @@
+{
+  "name": "pulse-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lynxtron host for Pulse, a system monitor written in miso",
+  "main": "main.js",
+  "scripts": {
+    "start": "lynxtron .",
+    "demo": "PULSE_DEMO=1 lynxtron ."
+  },
+  "devDependencies": {
+    "@lynx-js/lynxtron": "^0.0.34"
+  },
+  "trustedDependencies": [
+    "@lynx-js/lynxtron"
+  ]
+}

@@ -1,0 +1,26 @@
+cabal-version: 2.2
+name:          miso-monitor
+version:       0.1.0.0
+synopsis:      Pulse: a desktop system monitor written in miso, hosted by Lynxtron
+category:      Web
+license:       BSD-3-Clause
+build-type:    Simple
+
+executable pulse
+  -- GHC's JS backend links through emscripten; these match miso's own native
+  -- sample so the result loads on Lynx's background and main threads.
+  if arch(javascript)
+    ld-options:
+      -sENVIRONMENT=shell -sWASM=0 -sEXPORTED_RUNTIME_METHODS=HEAP8
+
+  main-is:          Main.hs
+  hs-source-dirs:   src
+  other-modules:
+    Pulse.Chart
+    Pulse.Format
+    Pulse.Types
+    Pulse.Update
+    Pulse.View
+  build-depends:    base, miso
+  ghc-options:      -Wall
+  default-language: Haskell2010

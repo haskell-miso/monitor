@@ -1,0 +1,6 @@
+/* Pulse styles its views inline from Haskell (see src/Pulse/View.hs), since
+   most values are computed. Only what an inline style cannot reach is here. */
+
+page {
+  background-color: #090c16;
+}
