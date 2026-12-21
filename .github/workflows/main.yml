@@ -1,0 +1,37 @@
+name: Build
+
+on:
+  push:
+    branches: master
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      # miso's cache: without it, the GHC JS backend and miso build from source.
+      - uses: cachix/cachix-action@v16
+        with:
+          name: haskell-miso-cachix
+
+      - name: Build the Lynx bundle
+        run: nix build -L
+
+      - name: Check the Lynxtron host's JavaScript
+        run: for f in desktop/*.js; do node --check "$f"; done
+
+      - name: Upload the bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: main.lynx.bundle
+          path: result/main.lynx.bundle
+          if-no-files-found: error
