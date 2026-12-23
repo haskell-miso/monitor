@@ -35,3 +35,24 @@ jobs:
           name: main.lynx.bundle
           path: result/main.lynx.bundle
           if-no-files-found: error
+
+  # The same program compiled by MicroHs, with the miso tool: miso.yml.
+  microhs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Installs the miso tool, then runs miso doctor and miso build. The
+      # lynx target compiles with emcc, which the action only sets up by
+      # itself for the browser targets, so it is asked for here.
+      - uses: haskell-miso/setup-miso@v1
+        with:
+          version: v0.5.0
+          emscripten: latest
+
+      - name: Upload the bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: main.lynx.bundle-microhs
+          path: dist/main.lynx.bundle
+          if-no-files-found: error

@@ -12,4 +12,4 @@ package miso
 source-repository-package
   type: git
   location: https://github.com/dmjio/miso
-  tag: 7587dcc7e7806f5b7b45ccd04d5bc241f635a06a
+  tag: 40bd4f9771697f6da6799f98f2203e6e7c05394f

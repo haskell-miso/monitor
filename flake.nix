@@ -2,7 +2,7 @@
   description = "Pulse: a desktop system monitor in miso, hosted by Lynxtron";
 
   # The Lynxtron bridge (Miso.Native.Lynxtron) is not on miso's master yet.
-  # Until dmjio/miso#1604 lands, this pins that work rebased onto master.
+  # Until dmjio/miso#1753 lands, this pins its branch.
   inputs.miso.url = "github:dmjio/miso/lynxtron-rebased";
   inputs.flake-utils.follows = "miso/flake-utils";
 
