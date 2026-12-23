@@ -48,9 +48,9 @@ The two halves talk over `Miso.Native.Lynxtron`:
 The card is the single owner of state. A menu item does not pause anything by
 itself: it sends `toggle-pause` to the card, whose `update` flips the model and
 tells the host to stop sampling. The wire types are ordinary Haskell records
-with derived `FromJSON` instances ([`src/Pulse/Types.hs`](src/Pulse/Types.hs));
-their field names are the JSON keys that
-[`desktop/sampler.js`](desktop/sampler.js) emits.
+with derived `FromJSON` instances ([`src/Pulse/Types.hs`](src/Pulse/Types.hs)),
+written out by hand for MicroHs, which has no generics; their field names are
+the JSON keys that [`desktop/sampler.js`](desktop/sampler.js) emits.
 
 ### Charts without a canvas
 
@@ -69,17 +69,39 @@ and diffed by miso.
 
 ## Building and running
 
-You need [Nix](https://nixos.org) with flakes for the Haskell side, and Node
-for the host.
+The Haskell side builds two ways, into the same kind of `main.lynx.bundle`:
+
+- **GHC's JavaScript backend**, with [Nix](https://nixos.org) (flakes):
+
+  ```sh
+  nix build                 # GHC's JS backend + rspeedy -> result/main.lynx.bundle
+  ```
+
+- **MicroHs**, with the [miso tool](https://github.com/haskell-miso/cli)
+  (0.5.0 or later), [emscripten](https://emscripten.org) and Node:
+
+  ```sh
+  miso build                # MicroHs + rspeedy -> dist/main.lynx.bundle
+  ```
+
+  [`miso.yml`](miso.yml) describes the program. The first build installs miso
+  and Lynx's bundler, rspeedy (`npm install` in this directory).
+  [`lynx.config.mjs`](lynx.config.mjs) and [`lynx-entry.js`](lynx-entry.js)
+  bundle the program with `styles.css`, as `nix build` does.
+
+Then run the host, which needs Node:
 
 ```sh
-nix build                 # GHC's JS backend + rspeedy -> result/main.lynx.bundle
 cd desktop
 npm install               # fetches the Lynxtron runtime
 npm start                 # or: npm run demo
 ```
 
-`MISO_BUNDLE=/path/to/main.lynx.bundle` points the host at another bundle.
+It loads `result/main.lynx.bundle`. `MISO_BUNDLE=/path/to/main.lynx.bundle`
+points it at another bundle, for example
+`MISO_BUNDLE=$PWD/../dist/main.lynx.bundle npm start` for the MicroHs one.
+
+CI builds both bundles on every push and pull request.
 
 To typecheck quickly with a native GHC instead of rebuilding the bundle, run
 `cabal build pulse --project-dir=<this directory>` from the `nix develop`
@@ -130,10 +152,16 @@ tested by sending them directly) and the `ps` / PowerShell process readers
 are written to the documented APIs but unproven.
 
 It also depends on work that is not in a miso release yet: the Lynxtron bridge
-from [dmjio/miso#1604](https://github.com/dmjio/miso/pull/1604). `flake.nix`
-and `cabal.project` pin it as the branch
-[`lynxtron-rebased`](https://github.com/dmjio/miso/tree/lynxtron-rebased),
-which is that PR brought up to date with master.
+from [dmjio/miso#1753](https://github.com/dmjio/miso/pull/1753). `flake.nix`
+follows its branch,
+[`lynxtron-rebased`](https://github.com/dmjio/miso/tree/lynxtron-rebased), and
+`flake.lock`, `cabal.project` and `miso.yml` pin the same commit of it.
+
+The MicroHs bundle builds, but with that commit it stops drawing once samples
+arrive quickly (as they do at startup), because the main thread spends too
+long decoding the model miso copies to it after every update.
+[dmjio/miso#1757](https://github.com/dmjio/miso/pull/1757) fixes that; with it,
+the MicroHs bundle runs like the GHC one.
 
 ## Layout
 
@@ -145,6 +173,10 @@ src/Pulse/View.hs      the window
 src/Pulse/Chart.hs     charts made of views
 src/Pulse/Format.hs    numbers to short strings
 styles.css             the page background; everything else is inline
+miso.yml               the MicroHs build, for the miso tool
+lynx.config.mjs        rspeedy's configuration for that build
+lynx-entry.js          its entry: styles.css and the program MicroHs makes
+package.json           rspeedy, for that build
 desktop/main.js        Lynxtron main process
 desktop/sampler.js     CPU, memory, network, disk and processes, per platform
 desktop/demo.js        the made-up machine

@@ -1,0 +1,15 @@
+# Build Pulse with MicroHs and the miso tool (https://github.com/haskell-miso/cli):
+# miso build  ->  dist/main.lynx.bundle (needs emcc and node). `nix build` is
+# the GHC JS backend build of the same program.
+name: pulse
+version: 0.1.0
+main: Main
+source-dirs: [src]
+target: lynx
+dependencies:
+  # The Lynxtron bridge (Miso.Native.Lynxtron) is not on miso's master yet:
+  # the commit of dmjio/miso#1753 that flake.lock and cabal.project pin.
+  - name: miso
+    git: https://github.com/dmjio/miso
+    rev: 40bd4f9771697f6da6799f98f2203e6e7c05394f
+    flags: -template-haskell -aeson native -production -ssr -benchmark -text

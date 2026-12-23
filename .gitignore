@@ -3,3 +3,7 @@ result
 result-*
 node_modules/
 .direnv/
+dist/
+.miso/
+.mhscache
+.miso-build.log

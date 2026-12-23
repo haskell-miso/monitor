@@ -1,0 +1,10 @@
+{
+  "name": "pulse",
+  "private": true,
+  "description": "Lynx's bundler, rspeedy, for miso build (the MicroHs build); see miso.yml",
+  "devDependencies": {
+    "@lynx-js/react": "0.129.1",
+    "@lynx-js/react-rsbuild-plugin": "0.22.1",
+    "@lynx-js/rspeedy": "0.18.4"
+  }
+}
